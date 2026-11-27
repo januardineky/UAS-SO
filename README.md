@@ -164,9 +164,11 @@ Keduanya memakai SSL. Variabel `VITE_` dibaca saat build, sehingga frontend perl
 
 ## Anggota Tim
 
-| Nama | NIM | Peran |
+| Nama | NPM | Peran |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| Galang Nabil Wibawa | 257006111143 | Frontend & Menyusun Laporan |
+| Ilallika Haikal Hikayat | 257006111144 | Backend & Menyusun Laporan |
+| Desvitasari | 257006111148 | Frontend & Menyusun Laporan |
+| Januardi Neky Putra | 257006111151 | Frontend & Backend |
+| Virna Yanizi | 257006111159 | Backend & Menyusun Laporan|
+| Luthfiyyah Rama Sausan | 257006111177 | Desain UI |

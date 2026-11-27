@@ -181,7 +181,7 @@ export default function ResultScreen({
       {TABLE_ORDER.map((key, row) => {
         const player = ranking.find((item) => item.key === key);
         const place = rankByKey[key];
-        const label = place === 0 ? 'Juara' : place === 1 ? '2' : place === 2 ? '3' : '-';
+        const label = place === 0 ? '1' : place === 1 ? '2' : place === 2 ? '3' : '-';
         const top = 526 + row * 24;
         return (
           <div key={key}>

@@ -6,14 +6,13 @@ import lockIcon from '../assets/lobby/lock-icon.svg';
 import lockIconLg from '../assets/lobby/lock-icon-lg.svg';
 import game1 from '../assets/lobby/game-1.svg';
 import game2 from '../assets/lobby/game-2.svg';
-import game3 from '../assets/lobby/game-3.svg';
 import sparkle2 from '../assets/lobby/sparkle-2.svg';
 import sparkle3 from '../assets/lobby/sparkle-3.svg';
 import sparkle4 from '../assets/lobby/sparkle-4.svg';
 
 const LABEL =
   "block pl-[4px] text-[14px] font-extrabold leading-[18px] text-white [text-shadow:0_2px_0_#0A1A4A]";
-const GAME_ICONS = [game1, game2, game3];
+const GAME_ICONS = [game1, game2];
 
 export default function CreateRoom({ user, onCreated, onBackToJoin }) {
   const [name, setName] = useState(`Room ${user?.name || 'Pemain'}`.slice(0, 20));
@@ -196,10 +195,10 @@ export default function CreateRoom({ user, onCreated, onBackToJoin }) {
 
             <div className="min-w-0 flex-1 text-center">
               <p className="text-[17px] font-extrabold leading-[22px] text-[#12307A]">
-                2 Ronde Berurutan
+                2 Game Berurutan
               </p>
               <p className="mt-[2px] text-[11px] font-bold leading-[14px] text-[#12307A]">
-                Tanpa Aturan · Mutex · Semaphore
+                Stick Brawl · Deadlock Dungeon
               </p>
             </div>
 

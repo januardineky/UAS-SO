@@ -5,11 +5,10 @@ import backButton from '../assets/lobby/back-button.svg';
 import chevron from '../assets/lobby/chevron.svg';
 import game1 from '../assets/lobby/game-1.svg';
 import game2 from '../assets/lobby/game-2.svg';
-import game3 from '../assets/lobby/game-3.svg';
 import sparkle1 from '../assets/lobby/sparkle-1.svg';
 
-const GAME_ICONS = [game1, game2, game3];
-const GAME_SUBTITLE = 'Tanpa Aturan · Mutex · Semaphore';
+const GAME_ICONS = [game1, game2];
+const GAME_SUBTITLE = 'Stick Brawl · Deadlock Dungeon';
 
 function Header({ onBack }) {
   return (
@@ -144,7 +143,7 @@ export default function Lobby({
 
           <div className="ml-3 min-w-0 -translate-y-[1px]">
             <p className="text-[16px] font-extrabold leading-[21px] text-[#12307A]">
-              3 Ronde Berurutan
+              2 Game Berurutan
             </p>
             <p className="truncate text-[10.5px] font-bold leading-[21px] text-[#12307A]">
               {GAME_SUBTITLE}
