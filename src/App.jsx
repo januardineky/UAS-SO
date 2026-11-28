@@ -281,6 +281,22 @@ export default function App() {
       return false;
     };
 
+    const sameRoom = (payload) => {
+      const code = String(payload?.code || '').toUpperCase();
+      return code && code === String(roomCode || '').toUpperCase();
+    };
+
+    const handleJellyfishHome = (payload) => {
+      if (!sameRoom(payload)) return;
+      clearJellyfishState();
+      jellyfishJoinedRef.current = '';
+      if (socket.connected && roomCode) {
+        jellyfishJoinedRef.current = roomCode;
+        socket.emit('jellyfish:join', { code: roomCode });
+      }
+      setView('jellyfish-home');
+    };
+
     const handleJellyfishBriefingR1 = () => {
       if (shouldIgnoreBriefing(1)) return;
       setView('jellyfish-briefing-r1');
@@ -310,11 +326,6 @@ export default function App() {
 
     const handleJellyfishHasil = () => {
       setView('jellyfish-hasil-akhir');
-    };
-
-    const sameRoom = (payload) => {
-      const code = String(payload?.code || '').toUpperCase();
-      return code && code === String(roomCode || '').toUpperCase();
     };
 
     const handleJellyfishRoundStart = (payload) => {
@@ -386,6 +397,7 @@ export default function App() {
     socket.on('room:disbanded', handleDisbanded);
     socket.on('tournament:starting', handleTournamentStarting);
     socket.on('tournament:started', handleTournamentStarted);
+    socket.on('jellyfish:home:show', handleJellyfishHome);
     socket.on('jellyfish:briefing_r1:show', handleJellyfishBriefingR1);
     socket.on('jellyfish:round1:start', handleJellyfishRound1Start);
     socket.on('jellyfish:briefing_r2:show', handleJellyfishBriefingR2);
@@ -418,6 +430,7 @@ export default function App() {
       socket.off('room:disbanded', handleDisbanded);
       socket.off('tournament:starting', handleTournamentStarting);
       socket.off('tournament:started', handleTournamentStarted);
+      socket.off('jellyfish:home:show', handleJellyfishHome);
       socket.off('jellyfish:briefing_r1:show', handleJellyfishBriefingR1);
       socket.off('jellyfish:round1:start', handleJellyfishRound1Start);
       socket.off('jellyfish:briefing_r2:show', handleJellyfishBriefingR2);
@@ -493,9 +506,9 @@ export default function App() {
   }
 
   function exitGame() {
-    if (socket.connected && roomCode && jellyfishJoinedRef.current !== roomCode) {
-      jellyfishJoinedRef.current = roomCode;
-      socket.emit('jellyfish:join', { code: roomCode });
+    if (socket.connected && roomCode) {
+      socket.emit('jellyfish:home:show', { code: roomCode });
+      return;
     }
     setView('jellyfish-home');
   }
@@ -670,6 +683,7 @@ export default function App() {
                 roomState?.players?.find((p) => p.userId === user?.userId)
                   ?.isHost,
             )}
+            players={jellyfishSnapshot?.players || []}
             onStart={startJellyfishRound2}
           />
         )}
@@ -696,6 +710,7 @@ export default function App() {
                 roomState?.players?.find((p) => p.userId === user?.userId)
                   ?.isHost,
             )}
+            players={jellyfishSnapshot?.players || []}
             onStart={startJellyfishRound3}
           />
         )}

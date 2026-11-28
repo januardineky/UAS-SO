@@ -6,13 +6,6 @@ import uburFrameB from '../../assets/game/jellyfish/ubur-ubur-xl-b.svg';
 import { COLOR_HEX, COLOR_NAMES } from '../../config/playerColors';
 import { PLAYER_DEFS } from './jellyfishScenario';
 
-const DEFAULT_PLAYERS = [
-  { id: 'P1', name: 'Merah', color: COLOR_HEX.merah, text: '#fff', r1: 0, r2: 0, r3: 0 },
-  { id: 'P2', name: 'Hijau', color: COLOR_HEX.hijau, text: '#fff', r1: 0, r2: 0, r3: 0 },
-  { id: 'P3', name: 'Biru', color: COLOR_HEX.biru, text: '#fff', r1: 0, r2: 0, r3: 0 },
-  { id: 'P4', name: 'Kuning', color: COLOR_HEX.kuning, text: '#fff', r1: 0, r2: 0, r3: 0 },
-];
-
 const DEF_BY_KEY = Object.fromEntries(PLAYER_DEFS.map((p) => [p.id, p]));
 
 const ALGORITHM_LABELS = {
@@ -68,7 +61,7 @@ function rowsFromGameEnd(gameEnd) {
 }
 
 export default function JellyfishHasilAkhir({
-  players = DEFAULT_PLAYERS,
+  players = [],
   gameEnd = null,
   isHost = false,
   onShowFinalScore,

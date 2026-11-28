@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { api } from '../lib/api';
 import PageHeader from './PageHeader';
 import editIcon from '../assets/lobby/edit-icon.svg';
-import lockIcon from '../assets/lobby/lock-icon.svg';
 import lockIconLg from '../assets/lobby/lock-icon-lg.svg';
 import game1 from '../assets/lobby/game-1.svg';
 import game2 from '../assets/lobby/game-2.svg';
@@ -169,11 +168,6 @@ export default function CreateRoom({ user, onCreated, onBackToJoin }) {
               </p>
             </div>
             <div className="relative h-[66px] w-[112px] rounded-[18px] border-[3px] border-brand-dark bg-[#EBF2FF] shadow-[0_5px_0_#0A1A4A]">
-              <img
-                src={lockIcon}
-                alt=""
-                className="absolute left-[8px] top-[8px] h-[17px] w-[15px]"
-              />
               <p className="absolute left-0 top-[11.5px] w-full text-center text-[21px] font-extrabold leading-[27px] text-[#12307A]">
                 {ROOM_MAX_PLAYERS}
               </p>

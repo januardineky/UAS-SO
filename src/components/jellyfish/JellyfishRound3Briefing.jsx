@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import latarLaut from '../../assets/game/jellyfish/latar-laut.svg';
+import { formatScoreSummary } from './jellyfishScenario';
 
-export default function JellyfishRound3Briefing({ isHost = false, onStart, devPreview = false }) {
+export default function JellyfishRound3Briefing({ isHost = false, onStart, devPreview = false, players = [] }) {
   const [pulse, setPulse] = useState(false);
+  const scoreText = formatScoreSummary(players);
 
   useEffect(() => {
     const id = setInterval(() => setPulse((v) => !v), 450);
@@ -77,9 +79,11 @@ export default function JellyfishRound3Briefing({ isHost = false, onStart, devPr
 
         <div className="h-[16px] w-px shrink-0" />
 
-        <p className="shrink-0 text-[12px] font-bold leading-normal text-white">
-          Skor sementara: Merah 310 · Hijau 250 · Biru 275 · Kuning 190
-        </p>
+        {scoreText && (
+          <p className="shrink-0 text-[12px] font-bold leading-normal text-white">
+            Skor sementara: {scoreText}
+          </p>
+        )}
 
         <div className="min-h-0 flex-1" />
 

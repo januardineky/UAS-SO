@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import latarLaut from '../../assets/game/jellyfish/latar-laut.svg';
 import uburFrameA from '../../assets/game/jellyfish/ubur-ubur-m-a.svg';
+import { formatScoreSummary } from './jellyfishScenario';
 
 function JellyfishBadge({ number, borderColor }) {
   return (
@@ -16,8 +17,9 @@ function JellyfishBadge({ number, borderColor }) {
   );
 }
 
-export default function JellyfishRound2Briefing({ isHost = false, onStart, devPreview = false }) {
+export default function JellyfishRound2Briefing({ isHost = false, onStart, devPreview = false, players = [] }) {
   const [pulse, setPulse] = useState(false);
+  const scoreText = formatScoreSummary(players);
 
   useEffect(() => {
     const id = setInterval(() => setPulse((v) => !v), 450);
@@ -87,9 +89,11 @@ export default function JellyfishRound2Briefing({ isHost = false, onStart, devPr
 
         <div className="h-[16px] w-px shrink-0" />
 
-        <p className="shrink-0 text-[12px] font-bold leading-normal text-white">
-          Skor sementara: Merah 240 · Hijau 180 · Biru 205 · Kuning 120
-        </p>
+        {scoreText && (
+          <p className="shrink-0 text-[12px] font-bold leading-normal text-white">
+            Skor sementara: {scoreText}
+          </p>
+        )}
 
         <div className="min-h-0 flex-1" />
 

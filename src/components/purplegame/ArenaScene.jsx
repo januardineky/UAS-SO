@@ -94,16 +94,29 @@ function PunchButton({ color, config, interactive, disabled, onClick, reason = '
       disabled={interactive ? disabled : false}
       aria-label={interactive ? 'PUKUL!' : undefined}
       tabIndex={interactive ? 0 : -1}
-      className={`absolute block h-[84px] w-[87px] ${
+      onContextMenu={(e) => e.preventDefault()}
+      className={`absolute block h-[84px] w-[87px] select-none ${
         interactive
           ? 'cursor-pointer transition active:scale-95 disabled:cursor-default'
           : 'cursor-default'
       }`}
-      style={{ left, top }}
+      style={{
+        left,
+        top,
+        WebkitTouchCallout: 'none',
+        WebkitUserSelect: 'none',
+        userSelect: 'none',
+        touchAction: 'manipulation',
+      }}
     >
-      <img src={BUTTON_ASSETS[color]} alt="" className="absolute inset-0 h-full w-full" />
+      <img
+        src={BUTTON_ASSETS[color]}
+        alt=""
+        draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full select-none"
+      />
       <span
-        className="absolute whitespace-nowrap text-[20px] leading-none text-white"
+        className="pointer-events-none absolute whitespace-nowrap text-[20px] leading-none text-white select-none"
         style={{
           left: 43.5,
           top: 42,

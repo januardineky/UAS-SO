@@ -24,6 +24,15 @@ export const PLAYER_DEFS = [
   { id: 'P4', name: COLOR_NAMES.kuning, color: COLOR_HEX.kuning, text: '#fff', start: { x: 289, y: 264 }, targets: [10, 11, 12, 1, 2, 3] },
 ];
 
+export function formatScoreSummary(players = []) {
+  return players
+    .map((player) => {
+      const def = PLAYER_DEFS.find((item) => item.id === player.playerKey) || PLAYER_DEFS[0];
+      return `${def.name} ${player.score ?? 0}`;
+    })
+    .join(' · ');
+}
+
 function mulberry32(seed) {
   let t = seed >>> 0;
   return function rand() {

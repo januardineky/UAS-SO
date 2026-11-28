@@ -105,7 +105,7 @@ export default function JellyfishRound3({
             const x = isMe ? (p1.x ?? p.x) : p.x;
             const y = isMe ? (p1.y ?? p.y) : p.y;
             return (
-              <div key={p.userId} className="absolute transition-[left,top] duration-100" style={{ left: x - 31, top: y - 46, width: 62, height: 92, opacity: p.exited || reconnectingIds.has(p.userId) ? 0.45 : 1 }}>
+              <div key={p.userId} className="absolute" style={{ left: 0, top: 0, width: 62, height: 92, transform: `translate3d(${x - 31}px, ${y - 46}px, 0)`, transition: `transform ${isMe ? 90 : 160}ms linear`, willChange: 'transform', opacity: p.exited || reconnectingIds.has(p.userId) ? 0.45 : 1 }}>
                 {reconnectingIds.has(p.userId) && <ReconnectBadge />}
                 <img src={jaring} alt="" className="absolute left-[14px] top-px h-[86px] w-[43px]" />
                 <div className="absolute left-px top-[55px] flex h-[34px] w-[34px] items-center justify-center rounded-full border-[3px] border-white text-[9px] font-bold" style={{ background: COLOR_HEX[p.avatarColor] || def.color || '#4f8cff', color: def.text || '#fff' }}>{p.name || def.name}</div>
