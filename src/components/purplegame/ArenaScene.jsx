@@ -34,7 +34,6 @@ const LOCK_ASSETS = {
   hijau: slotKunciHijau,
 };
 
-// Urutan posisi di ring: kiri-bawah, kiri-atas, kanan-atas, kanan-bawah.
 const SEAT_STYLES = ['merah', 'kuning', 'biru', 'hijau'];
 
 function seatStyle(player, seatByKey) {

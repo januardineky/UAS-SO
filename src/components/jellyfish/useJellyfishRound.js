@@ -14,8 +14,9 @@ const MOVE_SEND_MS = 80;
 const MOVE_SPEED = 6;
 const CATCH_SCAN_MS = 80;
 const CATCH_RETRY_MS = 300;
-const SYNC_SNAP_DISTANCE = 60;
+const SYNC_SNAP_DISTANCE = 120;
 const SYNC_EASE = 0.35;
+const SYNC_EASE_ACTIVE = 0.15;
 
 function getPlayerDef(playerKey) {
   return PLAYER_DEFS.find((p) => p.id === playerKey) || PLAYER_DEFS[0];
@@ -65,13 +66,13 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   const me = snapshot?.players?.find((p) => p.userId === userId) || null;
   const myDef = getPlayerDef(me?.playerKey || 'P1');
-  // Target mengikuti urutan masuk (seat) dari backend, bukan warna avatar.
   const targets = me?.targets?.length ? me.targets : myDef.targets;
   const meX = me?.x;
   const meY = me?.y;
   const meId = me?.userId;
   const meExited = me?.exited;
   const meHeldKey = (me?.held || []).join(',');
+  const frozenByDeadlock = Boolean(snapshot?.deadlock?.cycleIds?.includes(userId));
 
   useEffect(() => {
     if (!snapshot || snapshot.round !== roundNumber) return;
@@ -106,6 +107,11 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
   }, [roomCode, roundNumber]);
 
   useEffect(() => {
+    if (!frozenByDeadlock) return;
+    moveDirRef.current = { x: 0, y: 0, active: false };
+  }, [frozenByDeadlock]);
+
+  useEffect(() => {
     if (!meId || meX == null || meY == null) return;
     const serverPos = { x: meX, y: meY };
     if (!localPosRef.current) {
@@ -114,15 +120,16 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
     }
 
     const d = dist(localPosRef.current, serverPos);
-    if (d > SYNC_SNAP_DISTANCE) {
+    const joystickIsActive = moveDirRef.current.active;
+    if (!joystickIsActive && d > SYNC_SNAP_DISTANCE) {
       writeLocalPos(serverPos);
       return;
     }
-    if (moveDirRef.current.active) return;
     if (d > 2) {
+      const ease = joystickIsActive ? SYNC_EASE_ACTIVE : SYNC_EASE;
       writeLocalPos({
-        x: localPosRef.current.x + (serverPos.x - localPosRef.current.x) * SYNC_EASE,
-        y: localPosRef.current.y + (serverPos.y - localPosRef.current.y) * SYNC_EASE,
+        x: localPosRef.current.x + (serverPos.x - localPosRef.current.x) * ease,
+        y: localPosRef.current.y + (serverPos.y - localPosRef.current.y) * ease,
       });
     }
   }, [meX, meY, meId, writeLocalPos]);
@@ -175,6 +182,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
   }, [resetJoystick]);
 
   const updateJoystick = useCallback((clientX, clientY) => {
+    if (frozenByDeadlock) return;
     const el = joystickRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -191,7 +199,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
     moveDirRef.current = active
       ? { x: dx / mag, y: dy / mag, active: true }
       : { x: 0, y: 0, active: false };
-  }, []);
+  }, [frozenByDeadlock]);
 
   const handleJoystickPointerDown = useCallback((e) => {
     e.preventDefault();
@@ -205,7 +213,8 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   const roundActive = snapshot?.round === roundNumber &&
     (snapshot?.status === 'playing' || snapshot?.status === 'deadlock_recovery') &&
-    !meExited;
+    !meExited &&
+    !frozenByDeadlock;
 
   useEffect(() => {
     if (!roomCode || !userId || !roundActive) return undefined;
@@ -297,6 +306,8 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   const otherPlayers = (snapshot?.players || []).filter((p) => p.userId !== userId);
   const scoreFor = (p) => calcClientRoundScore(p, finishOrder, roundDeadlocksFor(p));
+  const visibleJoystickActive = joystickActive && !frozenByDeadlock;
+  const visibleKnobPos = frozenByDeadlock ? { x: 0, y: 0 } : knobPos;
   // eslint-disable-next-line react-hooks/refs -- baselineRef read for render derivation
   const totalRoundRejected = (snapshot?.players || []).reduce((sum, p) => sum + roundRejectedFor(p), 0);
   // eslint-disable-next-line react-hooks/refs -- baselineRef read for render derivation
@@ -304,8 +315,8 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   return {
     joystickRef,
-    joystickActive,
-    knobPos,
+    joystickActive: visibleJoystickActive,
+    knobPos: visibleKnobPos,
     handleJoystickPointerDown,
     handleJoystickPointerMove,
     resetJoystick,
