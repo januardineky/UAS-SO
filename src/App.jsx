@@ -341,6 +341,14 @@ export default function App() {
       setJellyfishRequestResult({ ...payload, at: Date.now() });
     };
 
+    const handleJellyfishDeadlock = (payload) => {
+      if (!sameRoom(payload)) return;
+      const names = (payload?.cycleIds || [])
+        .map((id) => jellyfishSnapshotRef.current?.players?.find((p) => p.userId === id)?.name || 'Pemain')
+        .join(' → ');
+      setToast({ type: 'error', message: `DEADLOCK: ${names}` });
+    };
+
     const handleJellyfishGameEnd = (payload) => {
       if (!payload) return;
       const hasFinal = Array.isArray(payload.finalStandings) || Array.isArray(payload.standings);
@@ -388,6 +396,7 @@ export default function App() {
     socket.on('jellyfish:hasil:show', handleJellyfishHasil);
     socket.on('jellyfish:state', handleJellyfishState);
     socket.on('jellyfish:request_result', handleJellyfishRequestResult);
+    socket.on('jellyfish:deadlock', handleJellyfishDeadlock);
     socket.on('jellyfish:game_end', handleJellyfishGameEnd);
     socket.on('final:score_show', handleFinalScoreShow);
     socket.on('final:lobby', handleFinalLobby);
@@ -419,6 +428,7 @@ export default function App() {
       socket.off('jellyfish:hasil:show', handleJellyfishHasil);
       socket.off('jellyfish:state', handleJellyfishState);
       socket.off('jellyfish:request_result', handleJellyfishRequestResult);
+      socket.off('jellyfish:deadlock', handleJellyfishDeadlock);
       socket.off('jellyfish:game_end', handleJellyfishGameEnd);
       socket.off('final:score_show', handleFinalScoreShow);
       socket.off('final:lobby', handleFinalLobby);

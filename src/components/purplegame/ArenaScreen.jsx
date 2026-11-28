@@ -23,6 +23,7 @@ export default function ArenaScreen({
   fadeDuration = 650,
   punchPending = false,
   punchSequence = 0,
+  punchBlockReason = '',
   predictLocal = false,
   hasFullRoom = true,
 }) {
@@ -40,6 +41,7 @@ export default function ArenaScreen({
       fadeDuration={fadeDuration}
       punchPending={punchPending}
       punchSequence={punchSequence}
+      punchBlockReason={punchBlockReason}
       predictLocal={predictLocal}
       hasFullRoom={hasFullRoom}
       onPunch={onPunch}

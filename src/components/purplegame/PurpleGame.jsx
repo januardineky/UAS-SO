@@ -61,7 +61,8 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
   const [isStarting, setIsStarting] = useState(false);
   const [walkFrame, setWalkFrame] = useState(1);
   const [punchPending, setPunchPending] = useState(false);
-  const [punchSequence, setPunchSequence] = useState(0);
+  const [punchNotice, setPunchNotice] = useState('');
+  const [socketConnected, setSocketConnected] = useState(socket.connected);
 
   const snapRef = useRef(initialSnapshotState());
   const pendingPunchRef = useRef(false);
@@ -95,6 +96,30 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
   const myKey = me?.avatarColor || PLAYERS[0].key;
   const hasFullRoom = roomPlayers.length >= REQUIRED_PLAYERS;
 
+  const punchBaseReason = useMemo(() => {
+    if (!socketConnected) return 'Koneksi terputus';
+    if (!hasFullRoom) return 'Butuh 4 pemain';
+    if (snap.phase !== 'arena') return 'Ronde belum dimulai';
+    if (snap.timeUpActive) return 'Waktu habis';
+    const mine = snap.fighters?.[myKey];
+    if (!mine) return 'Fighter belum siap';
+    if (snap.stunned.includes(myKey)) return 'Sedang stun';
+    if (!mine.walking) return 'Fighter sedang bergerak';
+    if (mine.step !== 0) return 'Tunggu fighter kembali ke titik awal';
+    if (punchPending) return 'Pukul dikirim, tunggu konfirmasi';
+    return '';
+  }, [
+    hasFullRoom,
+    myKey,
+    punchPending,
+    snap.fighters,
+    snap.phase,
+    snap.stunned,
+    snap.timeUpActive,
+    socketConnected,
+  ]);
+  const punchBlockReason = punchNotice || punchBaseReason;
+
   const displayRound = useMemo(
     () => ({
       ...PURPLE_ROUNDS[snap.roundIndex],
@@ -108,6 +133,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
     punchPendingTimerRef.current = null;
     pendingPunchRef.current = false;
     setPunchPending(false);
+    setPunchNotice('');
   }, []);
 
   const command = useCallback(
@@ -151,6 +177,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
     };
 
     const sync = () => {
+      setSocketConnected(socket.connected);
       if (socket.connected && roomCode) {
         socket.emit('minigame:command', {
           code: roomCode,
@@ -159,13 +186,16 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
         });
       }
     };
+    const handleDisconnect = () => setSocketConnected(false);
 
     socket.on('minigame:state', applyState);
     socket.on('connect', sync);
+    socket.on('disconnect', handleDisconnect);
     sync();
     return () => {
       socket.off('minigame:state', applyState);
       socket.off('connect', sync);
+      socket.off('disconnect', handleDisconnect);
     };
   }, [clearPunchPending, myKey, roomCode]);
 
@@ -183,19 +213,20 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
   );
 
   const handlePunch = useCallback(() => {
-    if (!hasFullRoom || snap.phase !== 'arena' || snap.timeUpActive) return;
-    const mine = snap.fighters?.[myKey];
-    if (!mine || mine.step !== 0 || !mine.walking) return;
-    if (snap.stunned.includes(myKey)) return;
+    if (punchBaseReason) {
+      setPunchNotice(punchBaseReason);
+      return;
+    }
 
+    setPunchNotice('');
     pendingPunchRef.current = true;
     setPunchPending(true);
-    setPunchSequence((value) => value + 1);
     if (punchPendingTimerRef.current) clearTimeout(punchPendingTimerRef.current);
     punchPendingTimerRef.current = setTimeout(() => {
       punchPendingTimerRef.current = null;
       pendingPunchRef.current = false;
       setPunchPending(false);
+      setPunchNotice('Pukul belum dikonfirmasi server. Coba lagi.');
     }, 600);
 
     socket.emit('minigame:input', {
@@ -205,7 +236,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
       key: myKey,
       userId: myId,
     });
-  }, [hasFullRoom, myId, myKey, roomCode, snap.fighters, snap.phase, snap.stunned, snap.timeUpActive]);
+  }, [myId, myKey, punchBaseReason, roomCode]);
 
   const finalRanking = useMemo(() => {
     const trophy = (key) => snap.roundScores[key].filter((value) => value > 0).length;
@@ -271,7 +302,8 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
           speed={1}
           timeUp={snap.timeUpActive}
           punchPending={punchPending}
-          punchSequence={punchSequence}
+          punchSequence={0}
+          punchBlockReason={punchBlockReason}
           predictLocal
           hasFullRoom={hasFullRoom}
         />

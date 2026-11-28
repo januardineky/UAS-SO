@@ -10,8 +10,10 @@ import {
   dist,
 } from './jellyfishScenario';
 
-const MOVE_SEND_MS = 120;
-const CATCH_SCAN_MS = 100;
+const MOVE_SEND_MS = 80;
+const MOVE_SPEED = 6;
+const CATCH_SCAN_MS = 80;
+const CATCH_RETRY_MS = 300;
 const SYNC_SNAP_DISTANCE = 60;
 const SYNC_EASE = 0.35;
 
@@ -42,7 +44,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
   const roundKey = `${roomCode}:${roundNumber}`;
   const localPos = posState.key === roundKey ? posState.pos : null;
 
-  const moveDirRef = useRef({ x: 0, y: 0 });
+  const moveDirRef = useRef({ x: 0, y: 0, active: false });
   const joystickRef = useRef(null);
   const localPosRef = useRef(null);
   const lastMoveSentRef = useRef(0);
@@ -97,7 +99,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   useEffect(() => {
     localPosRef.current = null;
-    moveDirRef.current = { x: 0, y: 0 };
+    moveDirRef.current = { x: 0, y: 0, active: false };
     lastMoveSentRef.current = 0;
     lastCatchSentRef.current = { id: null, at: 0 };
   }, [roomCode, roundNumber]);
@@ -115,6 +117,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
       writeLocalPos(serverPos);
       return;
     }
+    if (moveDirRef.current.active) return;
     if (d > 2) {
       writeLocalPos({
         x: localPosRef.current.x + (serverPos.x - localPosRef.current.x) * SYNC_EASE,
@@ -156,7 +159,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
   }, [snapshot?.round]);
 
   const resetJoystick = useCallback(() => {
-    moveDirRef.current = { x: 0, y: 0 };
+    moveDirRef.current = { x: 0, y: 0, active: false };
     setJoystickActive(false);
     setKnobPos({ x: 0, y: 0 });
   }, []);
@@ -184,7 +187,9 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
     setKnobPos({ x: (dx / mag) * clampedMag, y: (dy / mag) * clampedMag });
     const active = mag > 4;
     setJoystickActive(active);
-    moveDirRef.current = active ? { x: dx / mag, y: dy / mag } : { x: 0, y: 0 };
+    moveDirRef.current = active
+      ? { x: dx / mag, y: dy / mag, active: true }
+      : { x: 0, y: 0, active: false };
   }, []);
 
   const handleJoystickPointerDown = useCallback((e) => {
@@ -212,11 +217,10 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
       const dir = moveDirRef.current;
       let next = pos;
-      if (dir.x !== 0 || dir.y !== 0) {
-        const speed = 10;
+      if (dir.active && (dir.x !== 0 || dir.y !== 0)) {
         next = {
-          x: clamp(pos.x + dir.x * speed, 20, ARENA_W - 20),
-          y: clamp(pos.y + dir.y * speed, 20, ARENA_H - 20),
+          x: clamp(pos.x + dir.x * MOVE_SPEED, 20, ARENA_W - 20),
+          y: clamp(pos.y + dir.y * MOVE_SPEED, 20, ARENA_H - 20),
         };
         writeLocalPos(next);
       }
@@ -229,9 +233,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
       if (socket.connected && now - lastCatchSentRef.current.at >= CATCH_SCAN_MS) {
         const held = latest.meHeldKey ? latest.meHeldKey.split(',').map(Number) : [];
-        const catchPos = latest.meX != null && latest.meY != null
-          ? { x: latest.meX, y: latest.meY }
-          : next;
+        const catchPos = next;
         const allowBlockedRequest = roundNumber === 1;
         const targetJellies = latest.jellies
           .filter((j) => {
@@ -243,8 +245,10 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
           .filter((x) => x.d <= CATCH_RADIUS)
           .sort((a, b) => a.d - b.d);
         const candidate = targetJellies[0]?.j;
-        if (candidate && (lastCatchSentRef.current.id !== candidate.id || now - lastCatchSentRef.current.at > 500)) {
+        if (candidate && (lastCatchSentRef.current.id !== candidate.id || now - lastCatchSentRef.current.at > CATCH_RETRY_MS)) {
           lastCatchSentRef.current = { id: candidate.id, at: now };
+          lastMoveSentRef.current = now;
+          socket.emit('jellyfish:move', { code: roomCode, x: next.x, y: next.y });
           socket.emit('jellyfish:request_resource', { code: roomCode, resourceId: candidate.id });
         }
       }
@@ -263,8 +267,20 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   const deadlock = snapshot?.deadlock || null;
   const statusFromDeadlock = deadlock ? 'DEADLOCK: siklus terdeteksi' : null;
-  const statusText = statusFromRequest?.text || statusFromDeadlock || '';
-  const statusKind = statusFromRequest?.kind || (deadlock ? 'unsafe' : 'info');
+  const allJelliesOwned = (snapshot?.jellies || []).length > 0 &&
+    snapshot.jellies.every((jelly) => Boolean(jelly.owner));
+  const nobodyComplete = (snapshot?.players || []).every(
+    (player) => (player.held?.length || 0) < 6,
+  );
+  const starvationText = allJelliesOwned && nobodyComplete
+    ? 'Semua ubur sedang dipegang. Tekan LEPAS atau EXIT dulu.'
+    : '';
+  const statusText = statusFromRequest?.text || statusFromDeadlock || starvationText || '';
+  const statusKind = statusFromRequest?.kind || (deadlock || starvationText ? 'unsafe' : 'info');
+
+  const nameForUser = useCallback((ownerId) => (
+    snapshot?.players?.find((player) => player.userId === ownerId)?.name || 'Pemain'
+  ), [snapshot]);
 
   const displayMe = me ? {
     ...me,
@@ -301,6 +317,7 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
     timeLeft: snapshot?.round === roundNumber ? (snapshot?.timeLeft ?? ROUND_SECONDS) : ROUND_SECONDS,
     statusText,
     statusKind,
+    nameForUser,
     roundOver: effectiveRoundOver,
     deadlock,
     finishOrder,

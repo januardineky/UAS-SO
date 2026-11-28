@@ -32,6 +32,7 @@ export default function JellyfishRound1({
     jellies,
     timeLeft,
     statusText,
+    nameForUser,
     roundOver,
     deadlock,
     finishOrder,
@@ -79,10 +80,10 @@ export default function JellyfishRound1({
             <span className="text-[11px] leading-none">gate</span>
           </div>
 
-          {jellies.map((j) => !j.owner && (
+          {jellies.map((j) => (
             <div
               key={j.id}
-              className="jelly-swim absolute"
+              className={`jelly-swim absolute ${j.owner ? 'opacity-50' : ''}`}
               style={{
                 left: j.x - 36, top: j.y - 40, width: 72, height: 80,
                 animationDuration: `${2.4 + (j.id % 5) * 0.35}s`,
@@ -94,6 +95,11 @@ export default function JellyfishRound1({
               <div className="absolute left-[25px] top-[21px] flex h-[22px] w-[22px] items-center justify-center rounded-[11px] border-[3px] bg-white" style={{ borderColor: JELLY_COLORS[j.id] || '#4f8cff' }}>
                 <span className="text-[11px] font-bold text-[#06203a]">{j.id}</span>
               </div>
+              {j.owner && (
+                <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#06203a]/85 px-1.5 py-[1px] text-[9px] font-bold text-white">
+                  {nameForUser(j.owner)}
+                </div>
+              )}
             </div>
           ))}
 

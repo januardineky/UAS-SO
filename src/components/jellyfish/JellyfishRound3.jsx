@@ -33,6 +33,7 @@ export default function JellyfishRound3({
     timeLeft,
     statusText,
     statusKind,
+    nameForUser,
     roundOver,
     finishOrder,
     myScore,
@@ -79,12 +80,17 @@ export default function JellyfishRound3({
             <span className="text-[11px] leading-none">gate</span>
           </div>
 
-          {jellies.map((j) => !j.owner && (
-            <div key={j.id} className="jelly-swim absolute" style={{ left: j.x - 36, top: j.y - 40, width: 72, height: 80, animationDuration: `${2.4 + (j.id % 5) * 0.35}s`, animationDelay: `${-(j.id * 0.23)}s`, transition: 'left 140ms linear, top 140ms linear' }}>
+          {jellies.map((j) => (
+            <div key={j.id} className={`jelly-swim absolute ${j.owner ? 'opacity-50' : ''}`} style={{ left: j.x - 36, top: j.y - 40, width: 72, height: 80, animationDuration: `${2.4 + (j.id % 5) * 0.35}s`, animationDelay: `${-(j.id * 0.23)}s`, transition: 'left 140ms linear, top 140ms linear' }}>
               <img src={uburL} alt="" className="absolute left-[7.48px] top-[9.28px] h-[65.72px] w-[59.52px]" />
               <div className="absolute left-[25px] top-[21px] flex h-[22px] w-[22px] items-center justify-center rounded-[11px] border-[3px] bg-white" style={{ borderColor: JELLY_COLORS[j.id] || '#4f8cff' }}>
                 <span className="text-[11px] font-bold text-[#06203a]">{j.id}</span>
               </div>
+              {j.owner && (
+                <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#06203a]/85 px-1.5 py-[1px] text-[9px] font-bold text-white">
+                  {nameForUser(j.owner)}
+                </div>
+              )}
             </div>
           ))}
 

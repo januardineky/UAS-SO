@@ -77,7 +77,7 @@ const PLAYER_LAYOUT = {
   },
 };
 
-function PunchButton({ color, config, interactive, disabled, onClick }) {
+function PunchButton({ color, config, interactive, disabled, onClick, reason = '' }) {
   const { left, top, angle } = config.button;
 
   return (
@@ -105,6 +105,11 @@ function PunchButton({ color, config, interactive, disabled, onClick }) {
       >
         PUKUL!
       </span>
+      {interactive && reason && (
+        <span className="absolute left-1/2 top-[88px] z-10 w-[150px] -translate-x-1/2 rounded bg-[#230063]/90 px-1 py-[2px] text-center text-[10px] font-bold leading-tight text-white">
+          {reason}
+        </span>
+      )}
     </button>
   );
 }
@@ -242,6 +247,7 @@ export default function ArenaScene({
   fadeDuration = 650,
   punchPending = false,
   punchSequence = 0,
+  punchBlockReason = '',
   predictLocal = false,
   hasFullRoom = true,
   children,
@@ -400,6 +406,7 @@ export default function ArenaScene({
             interactive={!timeUp}
             disabled={!myFighter.walking || stunned.includes(myKey) || punchPending}
             onClick={() => onPunch?.(myKey)}
+            reason={punchBlockReason}
           />
         </div>
       )}
