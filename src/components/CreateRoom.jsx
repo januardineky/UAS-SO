@@ -9,6 +9,7 @@ import game2 from '../assets/lobby/game-2.svg';
 import sparkle2 from '../assets/lobby/sparkle-2.svg';
 import sparkle3 from '../assets/lobby/sparkle-3.svg';
 import sparkle4 from '../assets/lobby/sparkle-4.svg';
+import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../config/gameRules';
 
 const LABEL =
   "block pl-[4px] text-[14px] font-extrabold leading-[18px] text-white [text-shadow:0_2px_0_#0A1A4A]";
@@ -158,18 +159,28 @@ export default function CreateRoom({ user, onCreated, onBackToJoin }) {
 
           <p className={`mt-[30px] ${LABEL}`}>Jumlah pemain</p>
 
-          <div className="relative ml-[4px] mt-[9px] h-[66px] w-[112px] rounded-[18px] border-[3px] border-brand-dark bg-[#EBF2FF] shadow-[0_5px_0_#0A1A4A]">
-            <img
-              src={lockIcon}
-              alt=""
-              className="absolute left-[8px] top-[8px] h-[17px] w-[15px]"
-            />
-            <p className="absolute left-0 top-[11.5px] w-full text-center text-[21px] font-extrabold leading-[27px] text-[#12307A]">
-              4
-            </p>
-            <p className="absolute left-0 top-[41px] w-full text-center text-[12px] font-bold leading-[16px] text-[#12307A]">
-              pemain
-            </p>
+          <div className="ml-[4px] mt-[9px] flex gap-[10px]">
+            <div className="relative h-[66px] w-[112px] rounded-[18px] border-[3px] border-brand-dark bg-[#EBF2FF] shadow-[0_5px_0_#0A1A4A]">
+              <p className="absolute left-0 top-[11.5px] w-full text-center text-[21px] font-extrabold leading-[27px] text-[#12307A]">
+                {MIN_PLAYERS}
+              </p>
+              <p className="absolute left-0 top-[41px] w-full text-center text-[12px] font-bold leading-[16px] text-[#12307A]">
+                minimal
+              </p>
+            </div>
+            <div className="relative h-[66px] w-[112px] rounded-[18px] border-[3px] border-brand-dark bg-[#EBF2FF] shadow-[0_5px_0_#0A1A4A]">
+              <img
+                src={lockIcon}
+                alt=""
+                className="absolute left-[8px] top-[8px] h-[17px] w-[15px]"
+              />
+              <p className="absolute left-0 top-[11.5px] w-full text-center text-[21px] font-extrabold leading-[27px] text-[#12307A]">
+                {ROOM_MAX_PLAYERS}
+              </p>
+              <p className="absolute left-0 top-[41px] w-full text-center text-[12px] font-bold leading-[16px] text-[#12307A]">
+                maksimal
+              </p>
+            </div>
           </div>
 
           <p className={`mt-[27px] ${LABEL}`}>Permainan</p>
