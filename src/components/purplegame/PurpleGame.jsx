@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { socket } from '../../lib/socket';
-import { REQUIRED_PLAYERS } from '../../config/gameRules';
+import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../../config/gameRules';
 import { PURPLE_ROUNDS, PLAYERS, initialScores, initialRoundMetrics } from './gameConfig';
 import ArenaScreen from './ArenaScreen';
 import RuleIntroScreen from './RuleIntroScreen';
@@ -52,6 +52,7 @@ function initialSnapshotState() {
     timeUpActive: false,
     eventLog: [],
     logStep: 0,
+    disconnected: [],
   };
 }
 
@@ -82,23 +83,32 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
 
   const roster = useMemo(() => {
     if (!roomPlayers.length) return PLAYERS;
-    return roomPlayers.map((player) => {
+    return roomPlayers.map((player, index) => {
       const seat =
         PLAYERS.find((item) => item.key === player.avatarColor) || PLAYERS[0];
       return {
         ...seat,
+        seat: index,
         userId: player.userId,
         name: player.name,
         avatarColor: player.avatarColor,
       };
     });
   }, [roomPlayers]);
+  const seatByKey = useMemo(
+    () => Object.fromEntries(roster.map((player, index) => [player.key, player.seat ?? index])),
+    [roster],
+  );
   const myKey = me?.avatarColor || PLAYERS[0].key;
-  const hasFullRoom = roomPlayers.length >= REQUIRED_PLAYERS;
+  const disconnectedKeys = useMemo(() => {
+    const ids = new Set(snap.disconnected || []);
+    return roster.filter((player) => ids.has(player.userId)).map((player) => player.key);
+  }, [roster, snap.disconnected]);
+  const hasEnoughPlayers = roomPlayers.length >= MIN_PLAYERS && roomPlayers.length <= ROOM_MAX_PLAYERS;
 
   const punchBaseReason = useMemo(() => {
     if (!socketConnected) return 'Koneksi terputus';
-    if (!hasFullRoom) return 'Butuh 4 pemain';
+    if (!hasEnoughPlayers) return `Butuh ${MIN_PLAYERS}–${ROOM_MAX_PLAYERS} pemain`;
     if (snap.phase !== 'arena') return 'Ronde belum dimulai';
     if (snap.timeUpActive) return 'Waktu habis';
     const mine = snap.fighters?.[myKey];
@@ -109,7 +119,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
     if (punchPending) return 'Pukul dikirim, tunggu konfirmasi';
     return '';
   }, [
-    hasFullRoom,
+    hasEnoughPlayers,
     myKey,
     punchPending,
     snap.fighters,
@@ -305,7 +315,9 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
           punchSequence={0}
           punchBlockReason={punchBlockReason}
           predictLocal
-          hasFullRoom={hasFullRoom}
+          seatByKey={seatByKey}
+          hasEnoughPlayers={hasEnoughPlayers}
+          disconnectedKeys={disconnectedKeys}
         />
       )}
       {snap.phase === 'calculating' && (
@@ -326,6 +338,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
           rounds={PURPLE_ROUNDS}
           boomByRound={snap.boomByRound}
           roundScores={snap.roundScores}
+          playerCount={roomPlayers.length}
           onBack={() => command('result')}
         />
       )}

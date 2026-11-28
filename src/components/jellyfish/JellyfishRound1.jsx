@@ -9,6 +9,8 @@ import joystickKnob from '../../assets/game/jellyfish/joystick-knob.svg';
 import { COLOR_HEX } from '../../config/playerColors';
 import { EXIT_POS, JELLY_COLORS, PLAYER_DEFS } from './jellyfishScenario';
 import { useJellyfishRound } from './useJellyfishRound';
+import ReconnectBadge from './ReconnectBadge';
+import { reconnectingIdsFrom, reconnectingStyle } from './jellyfishReconnect';
 
 export default function JellyfishRound1({
   isHost = false,
@@ -43,6 +45,7 @@ export default function JellyfishRound1({
   } = useJellyfishRound({ roomCode, userId, snapshot, requestResult, roundNumber: 1 });
 
   const roundActive = snapshot?.round === 1;
+  const reconnectingIds = reconnectingIdsFrom(snapshot);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0d6bd1] font-['Roboto',sans-serif]">
@@ -52,7 +55,8 @@ export default function JellyfishRound1({
           {otherPlayers.map((p) => {
             const def = PLAYER_DEFS.find((d) => d.id === p.playerKey) || {};
             return (
-              <div key={p.userId} className="flex h-[56px] flex-1 flex-col justify-center rounded-[12px] border-2 bg-[rgba(10,79,166,0.78)] px-[8px] py-[6px]" style={{ borderColor: COLOR_HEX[p.avatarColor] || def.color || '#4f8cff' }}>
+              <div key={p.userId} className="relative flex h-[56px] flex-1 flex-col justify-center rounded-[12px] border-2 bg-[rgba(10,79,166,0.78)] px-[8px] py-[6px]" style={{ borderColor: COLOR_HEX[p.avatarColor] || def.color || '#4f8cff', ...reconnectingStyle(reconnectingIds.has(p.userId)) }}>
+                {reconnectingIds.has(p.userId) && <ReconnectBadge />}
                 <div className="flex items-center gap-[4px] text-[11px] font-black leading-normal">
                   <span className="text-white">{p.name || def.name} · skor</span>
                   <span className="text-[#ffd447]">{scoreFor(p)}</span>
@@ -83,7 +87,7 @@ export default function JellyfishRound1({
           {jellies.map((j) => (
             <div
               key={j.id}
-              className={`jelly-swim absolute ${j.owner ? 'opacity-50' : ''}`}
+              className={`jelly-swim absolute ${j.owner && reconnectingIds.has(j.owner) ? 'opacity-20' : j.owner ? 'opacity-50' : ''}`}
               style={{
                 left: j.x - 36, top: j.y - 40, width: 72, height: 80,
                 animationDuration: `${2.4 + (j.id % 5) * 0.35}s`,
@@ -98,6 +102,7 @@ export default function JellyfishRound1({
               {j.owner && (
                 <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#06203a]/85 px-1.5 py-[1px] text-[9px] font-bold text-white">
                   {nameForUser(j.owner)}
+                  {reconnectingIds.has(j.owner) && ' · Reconnect...'}
                 </div>
               )}
             </div>
@@ -109,7 +114,8 @@ export default function JellyfishRound1({
             const x = isMe && me ? me.x : p.x;
             const y = isMe && me ? me.y : p.y;
             return (
-              <div key={p.userId} className="absolute transition-[left,top] duration-100" style={{ left: x - 31, top: y - 46, width: 62, height: 92, opacity: p.exited ? 0.45 : 1 }}>
+              <div key={p.userId} className="absolute transition-[left,top] duration-100" style={{ left: x - 31, top: y - 46, width: 62, height: 92, opacity: p.exited || reconnectingIds.has(p.userId) ? 0.45 : 1 }}>
+                {reconnectingIds.has(p.userId) && <ReconnectBadge />}
                 <img src={jaring} alt="" className="absolute left-[14px] top-px h-[86px] w-[43px]" />
                 <div className="absolute left-px top-[55px] flex h-[34px] w-[34px] items-center justify-center rounded-full border-[3px] border-white text-[9px] font-bold" style={{ background: COLOR_HEX[p.avatarColor] || def.color || '#4f8cff', color: def.text || '#fff' }}>
                   {p.name || def.name}

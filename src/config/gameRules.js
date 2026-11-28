@@ -1,4 +1,4 @@
 
 
-export const REQUIRED_PLAYERS = 4;
-export const ROOM_MAX_PLAYERS = REQUIRED_PLAYERS;
+export const MIN_PLAYERS = 2;
+export const ROOM_MAX_PLAYERS = 4;

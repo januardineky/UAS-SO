@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REQUIRED_PLAYERS, ROOM_MAX_PLAYERS } from '../config/gameRules';
+import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../config/gameRules';
 import PlayerCard from './PlayerCard';
 import backButton from '../assets/lobby/back-button.svg';
 import chevron from '../assets/lobby/chevron.svg';
@@ -76,8 +76,9 @@ export default function Lobby({
   const me = players.find((player) => player.userId === myId);
   const isHost = meInfo.isHost ?? Boolean(me?.isHost);
   const maxPlayers = Math.min(room.maxPlayers || ROOM_MAX_PLAYERS, ROOM_MAX_PLAYERS);
-  const allReady = players.length >= REQUIRED_PLAYERS && players.every((player) => player.isReady);
-  const canStart = players.length === REQUIRED_PLAYERS && allReady;
+  const enoughPlayers = players.length >= MIN_PLAYERS && players.length <= ROOM_MAX_PLAYERS;
+  const allReady = enoughPlayers && players.every((player) => player.isReady);
+  const canStart = enoughPlayers && allReady;
   const code = room.code || roomCode;
 
   const copyCode = async () => {

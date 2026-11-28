@@ -25,7 +25,9 @@ export default function ArenaScreen({
   punchSequence = 0,
   punchBlockReason = '',
   predictLocal = false,
-  hasFullRoom = true,
+  seatByKey = {},
+  hasEnoughPlayers = true,
+  disconnectedKeys = [],
 }) {
   return (
     <ArenaScene
@@ -43,7 +45,9 @@ export default function ArenaScreen({
       punchSequence={punchSequence}
       punchBlockReason={punchBlockReason}
       predictLocal={predictLocal}
-      hasFullRoom={hasFullRoom}
+      seatByKey={seatByKey}
+      hasEnoughPlayers={hasEnoughPlayers}
+      disconnectedKeys={disconnectedKeys}
       onPunch={onPunch}
       toast={toast}
       boom={boom}

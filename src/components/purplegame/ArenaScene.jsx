@@ -12,7 +12,7 @@ import slotKunciMerah from '../../assets/game/figma-slot-kunci-merah.svg';
 import slotKunciKuning from '../../assets/game/figma-slot-kunci-kuning.svg';
 import slotKunciBiru from '../../assets/game/figma-slot-kunci-biru.svg';
 import slotKunciHijau from '../../assets/game/figma-slot-kunci-hijau.svg';
-import { REQUIRED_PLAYERS } from '../../config/gameRules';
+import { MIN_PLAYERS } from '../../config/gameRules';
 import FighterSprite from './FighterSprite';
 import BoomRaceCondition from './BoomRaceCondition';
 import LogKejadian from './LogKejadian';
@@ -33,6 +33,14 @@ const LOCK_ASSETS = {
   biru: slotKunciBiru,
   hijau: slotKunciHijau,
 };
+
+// Urutan posisi di ring: kiri-bawah, kiri-atas, kanan-atas, kanan-bawah.
+const SEAT_STYLES = ['merah', 'kuning', 'biru', 'hijau'];
+
+function seatStyle(player, seatByKey) {
+  const seat = seatByKey?.[player.key];
+  return Number.isInteger(seat) ? SEAT_STYLES[seat] || SEAT_STYLES[0] : player.key;
+}
 
 const PLAYER_LAYOUT = {
   merah: {
@@ -116,6 +124,8 @@ function PunchButton({ color, config, interactive, disabled, onClick, reason = '
 
 function ArenaPlayer({
   player,
+  layout,
+  ring,
   score,
   step,
   walking,
@@ -133,15 +143,15 @@ function ArenaPlayer({
   fadeStyle,
   punchSignal = 0,
   canPredict = false,
+  reconnecting = false,
 }) {
-  const layout = PLAYER_LAYOUT[player.key] || PLAYER_LAYOUT.merah;
   const scoreConfig = layout.scoreText;
   const nameConfig = layout.name;
 
   return (
     <div
       className={`absolute transition-opacity ease-in-out ${
-        fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
+        fadingOut ? 'pointer-events-none opacity-0' : reconnecting ? 'opacity-45' : 'opacity-100'
       }`}
       style={{
         left: layout.left,
@@ -151,6 +161,12 @@ function ArenaPlayer({
         ...fadeStyle,
       }}
     >
+      {reconnecting && (
+        <span className="absolute left-1/2 top-[-18px] z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-black bg-[#230063]/90 px-2 py-[2px] text-[11px] font-bold text-white">
+          Reconnect...
+        </span>
+      )}
+
       {showButton && !interactive && (
         <PunchButton
           color={player.key}
@@ -163,6 +179,7 @@ function ArenaPlayer({
 
       <FighterSprite
         color={player.key}
+        ring={ring}
         step={step}
         walking={walking && !stunned}
         walkFrame={walkFrame}
@@ -249,7 +266,9 @@ export default function ArenaScene({
   punchSequence = 0,
   punchBlockReason = '',
   predictLocal = false,
-  hasFullRoom = true,
+  seatByKey = {},
+  hasEnoughPlayers = true,
+  disconnectedKeys = [],
   children,
 }) {
   const locks = round.locks || 0;
@@ -262,6 +281,18 @@ export default function ArenaScene({
     : 'Menuju hasil akhir...';
   const myFighter = myKey ? fighters[myKey] || { step: 0, walking: true } : null;
   const showFixedPunch = !showAllButtons && Boolean(myKey);
+  const myLayout = myKey
+    ? PLAYER_LAYOUT[seatStyle({ key: myKey }, seatByKey)] || PLAYER_LAYOUT.merah
+    : null;
+  const fixedButtonConfig = myLayout
+    ? {
+        button: {
+          left: myLayout.left + myLayout.button.left,
+          top: myLayout.top + myLayout.button.top,
+          angle: myLayout.button.angle,
+        },
+      }
+    : null;
 
   return (
     <div
@@ -373,10 +404,13 @@ export default function ArenaScene({
 
       {players.map((player) => {
         const fighter = fighters[player.key] || { step: 0, walking: true };
+        const style = seatStyle(player, seatByKey);
         return (
           <ArenaPlayer
             key={player.key}
             player={player}
+            layout={PLAYER_LAYOUT[style] || PLAYER_LAYOUT.merah}
+            ring={style}
             score={scores[player.key] ?? 0}
             step={fighter.step}
             walking={fighter.walking}
@@ -394,15 +428,16 @@ export default function ArenaScene({
             fadeStyle={fadeStyle}
             punchSignal={player.key === myKey ? punchSequence : 0}
             canPredict={player.key === myKey ? predictLocal : false}
+            reconnecting={disconnectedKeys.includes(player.key)}
           />
         );
       })}
 
-      {showFixedPunch && myFighter && (
+      {showFixedPunch && myFighter && fixedButtonConfig && (
         <div className={fadeOutClass} style={fadeStyle}>
           <PunchButton
             color={myKey}
-            config={{ button: { left: 298, top: 650, angle: -45 } }}
+            config={fixedButtonConfig}
             interactive={!timeUp}
             disabled={!myFighter.walking || stunned.includes(myKey) || punchPending}
             onClick={() => onPunch?.(myKey)}
@@ -438,13 +473,13 @@ export default function ArenaScene({
         </span>
       </div>
 
-      {!hasFullRoom && (
+      {!hasEnoughPlayers && (
         <div
           className="pointer-events-none absolute inset-x-0 z-40 flex justify-center"
           style={{ top: 120 }}
         >
           <span className="rounded-[10px] border-2 border-black bg-[#ff6262] px-4 py-2 text-center text-[15px] leading-tight text-white [text-shadow:0_2px_0_#000]">
-            Menunggu {REQUIRED_PLAYERS} pemain · pertarungan dijeda
+            Menunggu minimal {MIN_PLAYERS} pemain · pertarungan dijeda
           </span>
         </div>
       )}

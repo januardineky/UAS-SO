@@ -65,7 +65,8 @@ export function useJellyfishRound({ roomCode, userId, snapshot, requestResult, r
 
   const me = snapshot?.players?.find((p) => p.userId === userId) || null;
   const myDef = getPlayerDef(me?.playerKey || 'P1');
-  const targets = myDef.targets;
+  // Target mengikuti urutan masuk (seat) dari backend, bukan warna avatar.
+  const targets = me?.targets?.length ? me.targets : myDef.targets;
   const meX = me?.x;
   const meY = me?.y;
   const meId = me?.userId;

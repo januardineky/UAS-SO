@@ -3,7 +3,7 @@ import jaring from '../../assets/game/jellyfish/jaring.svg';
 import uburFrameA from '../../assets/game/jellyfish/ubur-ubur-xl-a.svg';
 import uburFrameB from '../../assets/game/jellyfish/ubur-ubur-xl-b.svg';
 import { useEffect, useState } from 'react';
-import { REQUIRED_PLAYERS } from '../../config/gameRules';
+import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../../config/gameRules';
 
 const RULES = [
   {
@@ -25,7 +25,7 @@ const RULES = [
 
 export default function JellyfishHome({ isHost = false, onStart, devPreview = false, playerCount = 0 }) {
   const [frame, setFrame] = useState('A');
-  const canStart = playerCount >= REQUIRED_PLAYERS;
+  const canStart = playerCount >= MIN_PLAYERS && playerCount <= ROOM_MAX_PLAYERS;
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -113,7 +113,7 @@ export default function JellyfishHome({ isHost = false, onStart, devPreview = fa
           >
             {canStart
               ? 'Mulai Game'
-              : `Menunggu pemain (${playerCount}/${REQUIRED_PLAYERS})`}
+              : `Menunggu pemain (${playerCount}/${ROOM_MAX_PLAYERS}) · min. ${MIN_PLAYERS}`}
           </button>
         ) : (
           <div className="flex w-full shrink-0 flex-col gap-2">

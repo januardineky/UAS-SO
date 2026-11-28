@@ -1,6 +1,6 @@
 # Kernel Clash Arcade
 
-Game edukasi Sistem Operasi berbasis multiplayer untuk 4 pemain. Pemain masuk ke satu lobby, lalu bermain dua minigame yang mengilustrasikan konsep race condition, mutex, semaphore, deadlock, resource ordering, dan Banker's Algorithm. Seluruh aturan dan penilaian dijalankan oleh backend secara real-time melalui Socket.IO.
+Game edukasi Sistem Operasi berbasis multiplayer untuk 2–4 pemain (slot room tetap 4). Pemain masuk ke satu lobby, lalu bermain dua minigame yang mengilustrasikan konsep race condition, mutex, semaphore, deadlock, resource ordering, dan Banker's Algorithm. Seluruh aturan dan penilaian dijalankan oleh backend secara real-time melalui Socket.IO.
 
 ## Deskripsi Game
 
@@ -26,11 +26,12 @@ Tiga ronde dengan skenario peta yang sama:
 | 2 | Resource Ordering | Resource diambil berdasarkan urutan tertentu untuk mencegah deadlock. |
 | 3 | Banker's Algorithm | Server mensimulasikan pemberian resource hanya jika keadaan masih aman. |
 
-Setiap pemain harus menangkap 6 ubur-ubur sesuai angka di panelnya, lalu lari ke pintu **EXIT**. Tombol **LEPAS** melepas semua resource yang sedang dipegang. Saat deadlock terjadi, menekan LEPAS mempercepat pelepasan; semua pemain yang terlibat tetap mendapat penalti deadlock.
+Setiap pemain harus menangkap 6 ubur-ubur sesuai angka di panelnya, lalu lari ke pintu **EXIT**. Target ubur mengikuti urutan masuk (seat) pemain, bukan warna avatar. Tombol **LEPAS** melepas semua resource yang sedang dipegang. Saat deadlock terjadi, menekan LEPAS mempercepat pelepasan; semua pemain yang terlibat tetap mendapat penalti deadlock.
 
 ### Fitur Utama
 
-- Lobby real-time untuk tepat 4 pemain dengan sistem **SIAP** untuk tamu.
+- Lobby real-time untuk 2–4 pemain dengan sistem **SIAP** untuk tamu; room sedang bermain tidak bisa dimasuki pemain baru.
+- Jika pemain putus saat game, ada grace 10 detik untuk reconnect. Pemain tersebut tetap tampil redup dengan label `Reconnect...`; host yang tidak balik otomatis dialihkan ke pemain tersisa.
 - Host memegang kendali transisi antar ronde dan antar game.
 - Skor akhir merupakan gabungan skor Game 1 dan Game 2.
 - Tabel perbandingan metrik berasal dari data simulasi backend, bukan nilai statis.
@@ -99,7 +100,7 @@ Hasil build ada di folder `dist/`.
 
 1. Buka halaman utama dan masukkan nama tamu. Nama akan mengikuti warna kursi yang diberikan server: Merah, Hijau, Biru, atau Kuning.
 2. Host membuat room; pemain lain memasukkan kode room yang diberikan host.
-3. Lobby harus berisi tepat 4 pemain. Semua tamu menekan **SIAP**, baru host bisa menekan **MULAI**.
+3. Lobby minimal berisi 2 pemain (host + 1 tamu, maksimal 4). Semua tamu menekan **SIAP**, baru host bisa menekan **MULAI**.
 4. Pada Game 1, host mengatur durasi ronde. Setelah itu pemain mengikuti popup aturan ronde lalu masuk ke arena.
 5. Gunakan tombol **PUKUL!** untuk menyerang. Perhatikan Log Kejadian untuk melihat urutan langkah dan kondisi gate.
 6. Setelah hasil pertandingan tampil, host menekan **LANJUT KE GAME 2**. Pemain lain menunggu host.
@@ -108,9 +109,9 @@ Hasil build ada di folder `dist/`.
 9. Host melanjutkan ke ronde berikutnya lewat tombol pada layar briefing.
 10. Di akhir, semua pemain melihat rekap skor gabungan kedua game. Tombol **Kembali Ke Lobby** membawa pemain ke room yang sama, sedangkan **Main Lagi** mengulang turnamen dari Game 1.
 
-### Catatan Untuk 4 Pemain di Satu Komputer
+### Catatan Untuk Beberapa Pemain di Satu Komputer
 
-localStorage tiap browser bersifat terpisah. Gunakan kombinasi berikut agar 4 pemain terdeteksi sebagai 4 user berbeda:
+localStorage tiap browser bersifat terpisah. Gunakan kombinasi berikut agar 2–4 pemain terdeteksi sebagai user berbeda:
 
 - Google Chrome biasa
 - Google Chrome Incognito

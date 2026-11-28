@@ -1,6 +1,7 @@
 
 
 import { useState } from 'react';
+import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../../config/gameRules';
 
 const BG_GRADIENT =
   'bg-gradient-to-b from-[rgba(24,4,61,0.96)] to-[rgba(46,9,113,0.96)]';
@@ -78,7 +79,7 @@ export default function SettingsScreen({ onBack, onStart }) {
         <div className="mt-[14px] flex flex-col gap-[14px]">
           <Card
             title="Format Game"
-            hint="4 pemain · tetap"
+            hint={`${MIN_PLAYERS}–${ROOM_MAX_PLAYERS} pemain · slot 4`}
             options={['R1 Tanpa Aturan', 'R2 Mutex', 'R3 Semaphore']}
             value={null}
             onChange={() => {}}

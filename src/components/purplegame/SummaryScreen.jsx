@@ -22,7 +22,7 @@ function MetricRow({ label, values }) {
   );
 }
 
-export default function SummaryScreen({ rounds, boomByRound, roundScores, onBack }) {
+export default function SummaryScreen({ rounds, boomByRound, roundScores, playerCount = 4, onBack }) {
   const booms = MECHANISMS.map((_, i) => boomByRound?.[i] ?? 0);
   const maxBoom = Math.max(1, ...booms);
   const punches = MECHANISMS.map((_, i) =>
@@ -37,7 +37,7 @@ export default function SummaryScreen({ rounds, boomByRound, roundScores, onBack
         RINGKASAN
       </p>
       <div className="absolute left-0 top-[108px] flex h-[15px] w-[390px] items-center justify-center gap-[6px] overflow-hidden whitespace-nowrap text-[13px] leading-[normal] text-[#c5cee1]">
-        <span>Hasil {rounds?.length ?? 3} ronde · 4 pemain</span>
+        <span>Hasil {rounds?.length ?? 3} ronde · {playerCount} pemain</span>
         <span>·</span>
         <span>{duration} dtk per ronde</span>
         <span>·</span>

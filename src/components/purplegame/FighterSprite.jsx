@@ -84,6 +84,7 @@ const STEP_FRAME = [1, 2, 3, 4, 3, 2, 1];
 
 function FighterSprite({
   color,
+  ring,
   step = 0,
   walking = false,
   walkFrame = 1,
@@ -95,7 +96,8 @@ function FighterSprite({
   punchSignal = 0,
   canPredict = false,
 }) {
-  const points = RING_STEPS[color] || RING_STEPS.merah;
+  const ringKey = ring || color;
+  const points = RING_STEPS[ringKey] || RING_STEPS.merah;
   const box = FIGHTER_BOX[color] || FIGHTER_BOX.merah;
   const safeStep = Math.min(6, Math.max(0, step));
   const frameIndex = walking
@@ -218,7 +220,7 @@ function FighterSprite({
           style={{
             width: 'auto',
             height: SPRITE_HEIGHT,
-            transform: `rotate(${FACE_RING_ROTATION[color] ?? 0}deg)`,
+            transform: `rotate(${FACE_RING_ROTATION[ringKey] ?? 0}deg)`,
             opacity: stunned ? 0.75 : 1,
           }}
         />
