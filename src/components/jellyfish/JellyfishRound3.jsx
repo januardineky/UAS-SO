@@ -45,6 +45,7 @@ export default function JellyfishRound3({
 
   const p1 = me || { held: [], playerKey: 'P1', x: 139, y: 426, exited: false };
   const roundActive = snapshot?.round === 3;
+  const playerCount = snapshot?.players?.length || 0;
   const reconnectingIds = reconnectingIdsFrom(snapshot);
 
   return (
@@ -123,7 +124,7 @@ export default function JellyfishRound3({
               <div className="rounded-[16px] border-2 border-white bg-[rgba(10,79,166,0.9)] px-5 py-4 text-center text-white">
                 <p className="text-[20px] font-black">Ronde 3 selesai</p>
                 <p className="mt-1 text-[12px]">Skor {me?.name || 'Merah'}: {myScore} · Ditolak: {totalRoundRejected}</p>
-                <p className="text-[11px] text-[#d8ecff]">Selesai: {finishOrder.length}/4 · Deadlock: 0</p>
+                <p className="text-[11px] text-[#d8ecff]">Selesai: {finishOrder.length}/{playerCount} · Deadlock: 0</p>
                 {isHost && onExit ? (
                   <button type="button" onClick={onExit} className="mt-3 rounded-[12px] border-2 border-white bg-[#3ddc84] px-4 py-2 text-[13px] font-black text-[#06241a]">Lanjut</button>
                 ) : (
