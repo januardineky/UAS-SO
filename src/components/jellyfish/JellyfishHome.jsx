@@ -61,7 +61,7 @@ export default function JellyfishHome({ isHost = false, onStart, devPreview = fa
           className="shrink-0 text-[30px] font-black leading-normal text-white"
           style={{ textShadow: '0px 2px 4px rgba(0,51,128,0.5)' }}
         >
-          Jellyfish Deadlock
+          Deadlock Dungeon
         </h1>
 
         <div className="h-[6px] w-px shrink-0" />
