@@ -66,9 +66,7 @@ export default function RuleIntroScreen({
           </button>
         ) : (
           <p className="mt-[8px] w-full text-center font-['Baloo_2'] text-[14px] font-semibold text-white/80">
-            {secondsLeft > 0
-              ? 'Menunggu host membaca aturan...'
-              : 'Menunggu host memulai...'}
+            Menunggu host memulai...
           </p>
         )}
       </div>

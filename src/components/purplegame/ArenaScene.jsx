@@ -36,9 +36,8 @@ const LOCK_ASSETS = {
 
 const SEAT_STYLES = ['merah', 'kuning', 'biru', 'hijau'];
 
-function seatStyle(player, seatByKey) {
-  const seat = seatByKey?.[player.key];
-  return Number.isInteger(seat) ? SEAT_STYLES[seat] || SEAT_STYLES[0] : player.key;
+function seatStyle(player) {
+  return SEAT_STYLES.includes(player.key) ? player.key : SEAT_STYLES[0];
 }
 
 const PLAYER_LAYOUT = {
@@ -278,7 +277,6 @@ export default function ArenaScene({
   punchSequence = 0,
   punchBlockReason = '',
   predictLocal = false,
-  seatByKey = {},
   hasEnoughPlayers = true,
   disconnectedKeys = [],
   children,
@@ -294,7 +292,7 @@ export default function ArenaScene({
   const myFighter = myKey ? fighters[myKey] || { step: 0, walking: true } : null;
   const showFixedPunch = !showAllButtons && Boolean(myKey);
   const myLayout = myKey
-    ? PLAYER_LAYOUT[seatStyle({ key: myKey }, seatByKey)] || PLAYER_LAYOUT.merah
+    ? PLAYER_LAYOUT[seatStyle({ key: myKey })] || PLAYER_LAYOUT.merah
     : null;
   const fixedButtonConfig = myLayout
     ? {
@@ -416,7 +414,7 @@ export default function ArenaScene({
 
       {players.map((player) => {
         const fighter = fighters[player.key] || { step: 0, walking: true };
-        const style = seatStyle(player, seatByKey);
+        const style = seatStyle(player);
         return (
           <ArenaPlayer
             key={player.key}

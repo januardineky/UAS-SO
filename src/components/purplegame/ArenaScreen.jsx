@@ -24,7 +24,6 @@ export default function ArenaScreen({
   punchSequence = 0,
   punchBlockReason = '',
   predictLocal = false,
-  seatByKey = {},
   hasEnoughPlayers = true,
   disconnectedKeys = [],
 }) {
@@ -47,7 +46,6 @@ export default function ArenaScreen({
       punchSequence={punchSequence}
       punchBlockReason={punchBlockReason}
       predictLocal={predictLocal}
-      seatByKey={seatByKey}
       hasEnoughPlayers={hasEnoughPlayers}
       disconnectedKeys={disconnectedKeys}
       onPunch={onPunch}
@@ -65,7 +63,7 @@ export default function ArenaScreen({
         className="absolute z-40 rounded-[8px] border-2 border-black bg-[#ffc83d] text-[13px] font-black leading-none text-[#230063] active:translate-y-[1px]"
         style={{ left: 300, top: 776, width: 78, height: 32 }}
       >
-        Aturan
+        Panduan
       </button>
       {showRules && (
         <div

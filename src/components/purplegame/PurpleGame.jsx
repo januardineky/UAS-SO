@@ -95,10 +95,6 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
       };
     });
   }, [roomPlayers]);
-  const seatByKey = useMemo(
-    () => Object.fromEntries(roster.map((player, index) => [player.key, player.seat ?? index])),
-    [roster],
-  );
   const myKey = me?.avatarColor || PLAYERS[0].key;
   const disconnectedKeys = useMemo(() => {
     const ids = new Set(snap.disconnected || []);
@@ -316,7 +312,6 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
           punchSequence={0}
           punchBlockReason={punchBlockReason}
           predictLocal
-          seatByKey={seatByKey}
           hasEnoughPlayers={hasEnoughPlayers}
           disconnectedKeys={disconnectedKeys}
         />
