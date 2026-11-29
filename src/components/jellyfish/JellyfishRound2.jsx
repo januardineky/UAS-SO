@@ -7,7 +7,7 @@ import exitHalo from '../../assets/game/jellyfish/exit-halo.svg';
 import joystickCincin from '../../assets/game/jellyfish/joystick-cincin.svg';
 import joystickKnob from '../../assets/game/jellyfish/joystick-knob.svg';
 import { COLOR_HEX } from '../../config/playerColors';
-import { EXIT_POS, JELLY_COLORS, PLAYER_DEFS } from './jellyfishScenario';
+import { EXIT_POS, JELLY_COLORS, PLAYER_DEFS, ROUND_SECONDS } from './jellyfishScenario';
 import { useJellyfishRound } from './useJellyfishRound';
 import ReconnectBadge from './ReconnectBadge';
 import { reconnectingIdsFrom, reconnectingStyle } from './jellyfishReconnect';
@@ -80,7 +80,7 @@ export default function JellyfishRound2({
 
         <div className="mt-[6px] flex items-center justify-center gap-1 text-[12px] font-bold leading-normal text-white">
           <span>Ronde 2 · Harus urut · </span>
-          <span className="font-black text-[#ffd447]">{roundActive ? timeLeft : 30}</span>
+          <span className="font-black text-[#ffd447]">{roundActive ? timeLeft : ROUND_SECONDS}</span>
           <span> dtk</span>
         </div>
 

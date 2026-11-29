@@ -7,7 +7,7 @@ export const ARENA_H = 547.36;
 export const CATCH_RADIUS = 34;
 export const EXIT_POS = { x: 185, y: 273 };
 export const EXIT_RADIUS = 34;
-export const ROUND_SECONDS = 30;
+export const ROUND_SECONDS = 40;
 export const TICK_MS = 120;
 export const DEADLOCK_RECOVERY_MS = 2000;
 

@@ -4,6 +4,7 @@ import uburFrameA from '../../assets/game/jellyfish/ubur-ubur-xl-a.svg';
 import uburFrameB from '../../assets/game/jellyfish/ubur-ubur-xl-b.svg';
 import { useEffect, useState } from 'react';
 import { MIN_PLAYERS, ROOM_MAX_PLAYERS } from '../../config/gameRules';
+import { ROUND_SECONDS } from './jellyfishScenario';
 
 const RULES = [
   {
@@ -74,7 +75,7 @@ export default function JellyfishHome({ isHost = false, onStart, devPreview = fa
 
         <div className="shrink-0 rounded-[16px] border-[1.5px] border-white bg-[rgba(10,79,166,0.78)] p-[16px]">
           <p className="text-[11px] font-bold leading-normal text-[#d8ecff]">
-            3 ronde · 30 detik per ronde
+            3 ronde · {ROUND_SECONDS} detik per ronde
           </p>
 
           <div className="mt-[12px] flex flex-col gap-[12px]">
