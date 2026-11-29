@@ -11,6 +11,7 @@ import { EXIT_POS, JELLY_COLORS, PLAYER_DEFS } from './jellyfishScenario';
 import { useJellyfishRound } from './useJellyfishRound';
 import ReconnectBadge from './ReconnectBadge';
 import { reconnectingIdsFrom, reconnectingStyle } from './jellyfishReconnect';
+import JellyfishGuide from './JellyfishGuide';
 
 export default function JellyfishRound1({
   isHost = false,
@@ -210,6 +211,7 @@ export default function JellyfishRound1({
           </div>
         </div>
       </div>
+      <JellyfishGuide round={1} />
     </div>
   );
 }

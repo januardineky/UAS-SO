@@ -122,8 +122,7 @@ export default function ResultScreen({
       <button
         type="button"
         onClick={onOpenSummary}
-        disabled={!isHost}
-        className="absolute left-[14px] top-[43px] flex h-[28px] w-[89px] items-center justify-center rounded-[12px] border-2 border-black bg-[#230063] px-[10px] py-[5px] drop-shadow-[0px_4px_0px_#0c0030] active:translate-y-[2px] active:drop-shadow-[0px_2px_0px_#0c0030] disabled:cursor-default disabled:border-white/40 disabled:bg-[rgba(35,0,99,0.65)] disabled:text-white/60 disabled:drop-shadow-none"
+        className="absolute left-[14px] top-[43px] flex h-[28px] w-[89px] items-center justify-center rounded-[12px] border-2 border-black bg-[#230063] px-[10px] py-[5px] drop-shadow-[0px_4px_0px_#0c0030] active:translate-y-[2px] active:drop-shadow-[0px_2px_0px_#0c0030]"
       >
         <span className="whitespace-nowrap text-[12px] leading-[normal] text-[#ffc83d]">
           RINGKASAN

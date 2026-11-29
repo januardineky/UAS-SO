@@ -652,6 +652,7 @@ export default function App() {
 
         {view === 'jellyfish-briefing-r1' && (
           <JellyfishRound1Briefing
+            key="jellyfish-briefing-r1"
             isHost={Boolean(
               roomState?.me?.isHost ??
                 roomState?.players?.find((p) => p.userId === user?.userId)
@@ -678,6 +679,7 @@ export default function App() {
 
         {view === 'jellyfish-briefing-r2' && (
           <JellyfishRound2Briefing
+            key="jellyfish-briefing-r2"
             isHost={Boolean(
               roomState?.me?.isHost ??
                 roomState?.players?.find((p) => p.userId === user?.userId)
@@ -705,6 +707,7 @@ export default function App() {
 
         {view === 'jellyfish-briefing-r3' && (
           <JellyfishRound3Briefing
+            key="jellyfish-briefing-r3"
             isHost={Boolean(
               roomState?.me?.isHost ??
                 roomState?.players?.find((p) => p.userId === user?.userId)

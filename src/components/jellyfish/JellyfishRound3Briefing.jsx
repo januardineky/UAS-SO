@@ -4,10 +4,18 @@ import { formatScoreSummary } from './jellyfishScenario';
 
 export default function JellyfishRound3Briefing({ isHost = false, onStart, devPreview = false, players = [] }) {
   const [pulse, setPulse] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(6);
   const scoreText = formatScoreSummary(players);
 
   useEffect(() => {
     const id = setInterval(() => setPulse((v) => !v), 450);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSecondsLeft((value) => Math.max(0, value - 1));
+    }, 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -91,9 +99,10 @@ export default function JellyfishRound3Briefing({ isHost = false, onStart, devPr
           <button
             type="button"
             onClick={onStart}
-            className="flex h-[54px] w-full shrink-0 items-center justify-center rounded-[16px] border-[3px] border-white bg-[#3ddc84] text-[15px] font-black leading-normal text-[#06241a] active:translate-y-[1px]"
+            disabled={secondsLeft > 0}
+            className="flex h-[54px] w-full shrink-0 items-center justify-center rounded-[16px] border-[3px] border-white bg-[#3ddc84] text-[15px] font-black leading-normal text-[#06241a] active:translate-y-[1px] disabled:cursor-default disabled:border-white/40 disabled:bg-[rgba(10,79,166,0.75)] disabled:text-white/70"
           >
-            Mulai Ronde 3
+            {secondsLeft > 0 ? `BACA ${secondsLeft}s` : 'Mulai Ronde 3'}
           </button>
         ) : (
           <div className="flex w-full shrink-0 flex-col gap-2">

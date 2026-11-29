@@ -11,6 +11,7 @@ import { EXIT_POS, JELLY_COLORS, PLAYER_DEFS } from './jellyfishScenario';
 import { useJellyfishRound } from './useJellyfishRound';
 import ReconnectBadge from './ReconnectBadge';
 import { reconnectingIdsFrom, reconnectingStyle } from './jellyfishReconnect';
+import JellyfishGuide from './JellyfishGuide';
 
 function nextRequired(targets, held) {
   const remaining = [...targets].sort((a, b) => a - b).filter((id) => !(held || []).includes(id));
@@ -188,6 +189,7 @@ export default function JellyfishRound2({
           </div>
         </div>
       </div>
+      <JellyfishGuide round={2} />
     </div>
   );
 }
