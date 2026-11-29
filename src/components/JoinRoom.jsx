@@ -63,7 +63,6 @@ export default function JoinRoom({
   onSwitchToCreate,
   onJoinRoom,
   onToast,
-  onBack,
 }) {
   const [digits, setDigits] = useState(EMPTY_DIGITS);
   const [rooms, setRooms] = useState([]);
@@ -265,10 +264,7 @@ export default function JoinRoom({
       </div>
 
       <div className="relative z-10 flex h-full min-h-0 flex-col">
-        <PageHeader
-          title="GABUNG ROOM"
-          onBack={onBack || (() => onToast?.('Kamu sudah di halaman utama'))}
-        />
+        <PageHeader title="GABUNG ROOM" showBack={false} />
 
         <div className="shrink-0 px-[18px]">
           <p className="pl-[4px] text-[14px] font-extrabold leading-[18px] text-white [text-shadow:0_2px_0_#0A1A4A]">

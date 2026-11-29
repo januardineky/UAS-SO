@@ -22,13 +22,13 @@ function MetricRow({ label, values }) {
   );
 }
 
-export default function SummaryScreen({ rounds, boomByRound, roundScores, playerCount = 4, onBack }) {
+export default function SummaryScreen({ rounds, duration, boomByRound, roundScores, playerCount = 4, onBack }) {
   const booms = MECHANISMS.map((_, i) => boomByRound?.[i] ?? 0);
   const maxBoom = Math.max(1, ...booms);
   const punches = MECHANISMS.map((_, i) =>
     Object.values(roundScores || {}).reduce((total, values) => total + (values?.[i] || 0), 0),
   );
-  const duration = rounds?.[0]?.duration ?? 20;
+  const roundDuration = duration || rounds?.[0]?.duration || 20;
   const slots = rounds?.[rounds.length - 1]?.locks ?? 2;
 
   return (
@@ -39,7 +39,7 @@ export default function SummaryScreen({ rounds, boomByRound, roundScores, player
       <div className="absolute left-0 top-[108px] flex h-[15px] w-[390px] items-center justify-center gap-[6px] overflow-hidden whitespace-nowrap text-[13px] leading-[normal] text-[#c5cee1]">
         <span>Hasil {rounds?.length ?? 3} ronde · {playerCount} pemain</span>
         <span>·</span>
-        <span>{duration} dtk per ronde</span>
+        <span>{roundDuration} dtk per ronde</span>
         <span>·</span>
         <span>Semaphore {slots} slot</span>
       </div>

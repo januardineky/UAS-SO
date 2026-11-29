@@ -32,6 +32,7 @@ function initialSnapshotState() {
   return {
     phase: 'intro',
     roundIndex: 0,
+    duration: PURPLE_ROUNDS[0].duration,
     timeLeft: PURPLE_ROUNDS[0].duration,
     scores: initialScores(),
     roundScores: initialRoundMetrics(),
@@ -59,6 +60,7 @@ function initialSnapshotState() {
 export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
   const [snap, setSnap] = useState(initialSnapshotState);
   const [showSettings, setShowSettings] = useState(false);
+  const [showLocalSummary, setShowLocalSummary] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [walkFrame, setWalkFrame] = useState(1);
   const [punchPending, setPunchPending] = useState(false);
@@ -126,13 +128,19 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
   ]);
   const punchBlockReason = punchNotice || punchBaseReason;
 
-  const displayRound = useMemo(
-    () => ({
-      ...PURPLE_ROUNDS[snap.roundIndex],
-      locks: snap.roundIndex === 2 ? SEMAPHORE_SLOTS : PURPLE_ROUNDS[snap.roundIndex].locks,
-    }),
-    [snap.roundIndex],
-  );
+  const displayRound = useMemo(() => {
+    const config = PURPLE_ROUNDS[snap.roundIndex];
+    const duration = snap.duration || config.duration;
+    return {
+      ...config,
+      duration,
+      locks: snap.roundIndex === 2 ? SEMAPHORE_SLOTS : config.locks,
+      rule: {
+        ...config.rule,
+        bullets: config.rule.bullets(duration),
+      },
+    };
+  }, [snap.duration, snap.roundIndex]);
 
   const clearPunchPending = useCallback(() => {
     if (punchPendingTimerRef.current) clearTimeout(punchPendingTimerRef.current);
@@ -319,23 +327,24 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
       {snap.phase === 'calculating' && (
         <CalculatingScreen onDone={() => command('calculated')} />
       )}
-      {snap.phase === 'result' && (
+      {(snap.phase === 'result' || snap.phase === 'summary') && !showLocalSummary && (
         <ResultScreen
           ranking={finalRanking}
           boomCount={snap.boomCount}
           boomByPlayer={snap.boomByPlayer}
           isHost={isHost}
-          onOpenSummary={() => command('summary')}
+          onOpenSummary={() => setShowLocalSummary(true)}
           onExit={onExit}
         />
       )}
-      {snap.phase === 'summary' && (
+      {(snap.phase === 'result' || snap.phase === 'summary') && showLocalSummary && (
         <SummaryScreen
           rounds={PURPLE_ROUNDS}
+          duration={snap.duration}
           boomByRound={snap.boomByRound}
           roundScores={snap.roundScores}
           playerCount={roomPlayers.length}
-          onBack={() => command('result')}
+          onBack={() => setShowLocalSummary(false)}
         />
       )}
     </div>

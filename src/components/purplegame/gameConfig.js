@@ -12,11 +12,11 @@ export const PURPLE_ROUNDS = [
     nextLabel: 'MUTEX',
     rule: {
       cardTitle: 'Ronde 1: TANPA ATURAN',
-      bullets: [
+      bullets: (duration) => [
         'Dua petinju masuk bareng → RING MELEDAK. Itu race condition.',
         'Tekan PUKUL! untuk maju ke piala di tengah.',
         'Ambil piala = +1 poin, lalu kembali ke pojok.',
-        'Waktu 20 detik.',
+        `Waktu ${duration} detik.`,
       ],
     },
   },
@@ -31,11 +31,11 @@ export const PURPLE_ROUNDS = [
     nextLabel: 'SEMAPHORE',
     rule: {
       cardTitle: 'Ronde 2: MUTEX',
-      bullets: [
+      bullets: (duration) => [
         'Cuma 1 kunci → satu petinju di dalam ring.',
         'Petinju lain menunggu di luar sampai kunci dilepas.',
         'Tekan PUKUL! untuk maju saat kunci kosong.',
-        'Waktu 20 detik.',
+        `Waktu ${duration} detik.`,
       ],
     },
   },
@@ -50,11 +50,11 @@ export const PURPLE_ROUNDS = [
     nextLabel: null,
     rule: {
       cardTitle: 'Ronde 3: SEMAPHORE',
-      bullets: [
+      bullets: (duration) => [
         'Ada 2 kunci → dua petinju boleh masuk bareng.',
         'Kalau kunci penuh, petinju berikutnya menunggu.',
         'Tekan PUKUL! untuk rebut piala.',
-        'Waktu 20 detik.',
+        `Waktu ${duration} detik.`,
       ],
     },
   },
