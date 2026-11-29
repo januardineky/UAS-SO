@@ -283,6 +283,7 @@ export default function PurpleGame({ roomCode, roomState, userId, onExit }) {
       )}
       {snap.phase === 'rule' && (
         <RuleIntroScreen
+          key={displayRound.round}
           round={displayRound}
           timeLeft={snap.timeLeft}
           scores={snap.scores}

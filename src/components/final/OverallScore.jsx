@@ -11,8 +11,8 @@ const RANK_COLORS = {
 };
 
 function ScoreBlock({ label, score, rounds, accent }) {
-  const detail = (rounds || [])
-    .map((value, index) => `R${index + 1} ${value}`)
+  const detail = [0, 1, 2]
+    .map((index) => `R${index + 1} ${rounds?.[index] ?? '-'}`)
     .join(' • ');
 
   return (
@@ -26,7 +26,7 @@ function ScoreBlock({ label, score, rounds, accent }) {
         </span>
       </div>
       <p className="mt-[1px] truncate text-[9px] font-bold leading-[1.2] text-white/75" title={detail}>
-        {detail || '-'}
+        {detail}
       </p>
     </div>
   );

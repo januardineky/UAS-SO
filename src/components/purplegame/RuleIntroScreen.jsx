@@ -1,5 +1,5 @@
 
-
+import { useEffect, useState } from 'react';
 import ArenaScene from './ArenaScene';
 
 export default function RuleIntroScreen({
@@ -12,7 +12,15 @@ export default function RuleIntroScreen({
   isHost = false,
 }) {
   const rule = round.rule || {};
-  const paragraphs = rule.paragraphs || [];
+  const bullets = rule.bullets || rule.paragraphs || [];
+  const [secondsLeft, setSecondsLeft] = useState(6);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSecondsLeft((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -36,25 +44,31 @@ export default function RuleIntroScreen({
         <p className="w-full text-center text-[34px] leading-normal text-[#ffcf3a] text-title-outline">
           {rule.cardTitle || `Ronde ${round.round}: ${round.title}`}
         </p>
-        {paragraphs.map((paragraph) => (
-          <p
-            key={paragraph}
-            className="w-full text-center font-['Baloo_2'] text-[15px] font-semibold leading-normal text-white"
-          >
-            {paragraph}
-          </p>
-        ))}
+        <div className="flex w-full flex-col gap-[6px]">
+          {bullets.map((bullet) => (
+            <div
+              key={bullet}
+              className="flex w-full items-start gap-[8px] text-left font-['Baloo_2'] text-[17px] font-semibold leading-normal text-white"
+            >
+              <span className="shrink-0 text-[#ffc83d]">•</span>
+              <span>{bullet}</span>
+            </div>
+          ))}
+        </div>
         {isHost ? (
           <button
             type="button"
             onClick={onStart}
-            className="mt-[4px] h-[56px] w-full shrink-0 rounded-[10px] border-b-[5px] border-black bg-[#ff6262] text-[26px] leading-none text-white active:translate-y-[2px] active:border-b-[3px]"
+            disabled={secondsLeft > 0}
+            className="mt-[4px] h-[56px] w-full shrink-0 rounded-[10px] border-b-[5px] border-black bg-[#ff6262] text-[26px] leading-none text-white active:translate-y-[2px] active:border-b-[3px] disabled:cursor-not-allowed disabled:bg-[#7a4a72] disabled:text-white/70"
           >
-            MULAI!
+            {secondsLeft > 0 ? `BACA ${secondsLeft}s` : 'MULAI!'}
           </button>
         ) : (
           <p className="mt-[8px] w-full text-center font-['Baloo_2'] text-[14px] font-semibold text-white/80">
-            Menunggu host memulai...
+            {secondsLeft > 0
+              ? 'Menunggu host membaca aturan...'
+              : 'Menunggu host memulai...'}
           </p>
         )}
       </div>
